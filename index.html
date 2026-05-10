@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TacSE3: Equivariant SE(3) Motion Estimation from Visuotactile Images</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <ul>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#method">Method</a></li>
+    <li><a href="#tactile">Force Field</a></li>
+    <li><a href="#rotation">Rotation Est.</a></li>
+    <li><a href="#generalization">Generalization</a></li>
+    <li><a href="#comparison">Dual Sensor</a></li>
+    <li><a href="#downstream">Downstream</a></li>
+    <li><a href="#motivation">Motivation</a></li>
+    <li><a href="#bibtex">BibTeX</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="container">
+    <div class="venue-badge">Under Review 2025</div>
+    <h1 class="paper-title">
+      TacSE3: Equivariant SE(3) Motion Estimation from Low-Texture<br>
+      Visuotactile Images for In-Gripper Tracking and Compensation
+    </h1>
+    <p class="authors">
+      Zhongyuan Liao<sup>1</sup>,&nbsp;
+      Junzhe Wang<sup>2</sup>,&nbsp;
+      Qingyang Liu<sup>2</sup>,&nbsp;
+      Zhenmin Huang<sup>1</sup>,&nbsp;
+      Jun Ma<sup>2</sup>,&nbsp;
+      Yi Cai<sup>2</sup>,&nbsp;
+      Fei Meng<sup>1*</sup>,&nbsp;
+      Haobo Liang<sup>1*</sup>,&nbsp;
+      Michael Yu Wang<sup>3*</sup>
+    </p>
+    <p class="affiliations">
+      <sup>1</sup>Hong Kong Center for Construction Robotics, HKUST &nbsp;&nbsp;
+      <sup>2</sup>HKUST (Guangzhou) &nbsp;&nbsp;
+      <sup>3</sup>Great Bay University
+    </p>
+    <p class="affiliations" style="font-size:0.78rem; margin-top:0.25rem;">
+      *Corresponding authors: feimeng@ust.hk &nbsp;|&nbsp; hbliang@ust.hk &nbsp;|&nbsp; mywang@gbu.edu.cn
+    </p>
+    <div class="btn-row">
+      <a class="btn primary" href="assets/pdf/paper.pdf" target="_blank">&#128196; Paper PDF</a>
+      <a class="btn" href="assets/videos/demo.mp4" target="_blank">&#127916; Video</a>
+      <a class="btn" href="https://github.com/Junzhe/TacSE3_Web" target="_blank">&#128187; GitHub</a>
+      <a class="btn" href="#" target="_blank">&#128203; arXiv (coming soon)</a>
+    </div>
+    <div class="teaser-video">
+      <video autoplay muted loop playsinline>
+        <source src="assets/videos/demo.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>
+</section>
+
+<!-- Abstract -->
+<section id="abstract">
+  <div class="container">
+    <h2>Abstract</h2>
+    <p>
+      Robotic in-hand manipulation requires accurate object pose tracking despite frequent visual occlusions.
+      Vision-based tactile sensors (VBTSs) provide dense contact observations in such settings, but stable
+      rigid-body motion estimation from low-texture tactile images remains difficult for textureless or
+      symmetric objects, where reliable correspondences are scarce and small errors accumulate into drift.
+    </p>
+    <br>
+    <p>
+      This paper presents <strong>TacSE3</strong>, a tactile-motion-estimation pipeline that maps low-texture
+      visuotactile measurements to a decoupled three-dimensional force field and estimates incremental
+      rigid-body motion on <em>SE</em>(3) through a least-squares rigid-body model with manifold-consistent
+      integration. Following dense-pattern VBTS processing, the method separates normal and tangential
+      responses, derives planar translation from the motion of the contact-region centroid on the sensor
+      plane, and estimates rotation primarily from the shear-related field, thereby avoiding ill-conditioned
+      coupling between uniform in-plane translation and angular motion in a single joint fit.
+    </p>
+    <br>
+    <p>
+      Experiments on paired fingertip DM-Tac sensors show that dual-sensor sensing mitigates
+      translation&ndash;rotation ambiguity, controlled grasped-ball trials provide reliable rotation tracking
+      across axes and rotation magnitudes, and evaluations on multiple object geometries support
+      generalization beyond a single object class. Policy-level experiments further show that the estimated
+      rotation can serve as an effective post-processing signal for improving disturbance tolerance.
+    </p>
+    <br>
+    <p style="font-size:0.9rem; color:var(--muted);">
+      <strong>Keywords:</strong> Visuotactile sensing, tactile perception, in-gripper manipulation,
+      rigid-body motion estimation, tactile feedback.
+    </p>
+  </div>
+</section>
+
+<!-- Method -->
+<section id="method">
+  <div class="container">
+    <h2>Method Overview</h2>
+    <img src="assets/images/Overview (1).png" alt="TacSE3 Pipeline Overview" class="method-figure" />
+    <p class="caption">
+      Figure 1: Overview of the proposed tactile-image-to-<em>SE</em>(3) estimation pipeline. Given a
+      sequence of tactile observations, the method identifies the active contact region, decouples the
+      tactile response into a 3D force field, fits a rigid-body model in <em>SE</em>(3), and integrates
+      the estimated twist for online compensation.
+    </p>
+    <br>
+    <p>
+      TacSE3 treats the tactile image as a geometric measurement of contact rather than a conventional
+      textured image. The pipeline follows three principles: <strong>contact-first sensing</strong>,
+      <strong>force-field decoupling</strong>, and <strong>rigid-body consistency</strong>. Planar
+      translation is derived from the contact-mask centroid, while rotation is estimated from the
+      shear-related field — avoiding ill-conditioned coupling in a single joint fit.
+    </p>
+    <br>
+    <div class="grid-2" style="margin-top:1.5rem;">
+      <div>
+        <img src="assets/images/rigidmodel.png" alt="Rigid-Body Motion Model" class="method-figure" />
+        <p class="caption">Figure 2: Rigid-Body Motion Model. Over short sampling intervals, the
+        deformation of the compliant sensing surface is locally coupled to the relative velocity
+        of the object at the contact interface.</p>
+      </div>
+      <div>
+        <img src="assets/images/SE3motion.png" alt="SE3 Manifold Pose Tracking" class="method-figure" />
+        <p class="caption">Figure 3: Pose tracking on the <em>SE</em>(3) manifold. Small twists
+        are mapped via the exponential map and integrated to form a continuous pose trajectory
+        T<sub>0</sub> &rarr; T<sub>1</sub> &rarr; T<sub>2</sub> &rarr; T<sub>3</sub>.</p>
+      </div>
+    </div>
+    <br>
+    <img src="assets/images/execute.png" alt="Residual Control Framework" class="method-figure" />
+    <p class="caption">
+      Figure 4: Refined tactile-geometric adjustment in a residual control framework. The
+      tactile-derived <em>SE</em>(3) motion is converted into a 6-DoF update and fused with the
+      policy command: <strong>u<sub>final</sub> = u<sub>policy</sub> + &Delta;u<sub>tactile</sub></strong>.
+    </p>
+  </div>
+</section>
+
+<!-- Tactile Force Field -->
+<section id="tactile">
+  <div class="container">
+    <h2>Tactile Force Field Visualization</h2>
+    <p style="margin-bottom:1.5rem; color:var(--muted);">
+      The tactile response is decoupled into tangential (shear) and normal components via
+      Helmholtz&ndash;Hodge decomposition, forming a dense 3D force field used for rigid-body estimation.
+    </p>
+    <img src="assets/images/force.png" alt="Decoupled Force Field" class="method-figure" />
+    <p class="caption">
+      Figure 5: Decoupled tangential and normal responses derived from tactile deformation.
+      The displacement between undeformed and deformed states produces a dense response field
+      decomposed into tangential (f<sup>x</sup>, f<sup>y</sup>) and normal (f<sup>z</sup>) components.
+    </p>
+  </div>
+</section>
+
+<!-- Rotation Estimation -->
+<section id="rotation">
+  <div class="container">
+    <h2>Rotation Estimation Results</h2>
+    <p style="margin-bottom:1.5rem; color:var(--muted);">
+      A rigid ball is grasped and commanded rotations of 30&deg;, 60&deg;, and 90&deg; are applied
+      around axes r<sub>x</sub>, r<sub>y</sub>, r<sub>z</sub>. Mean angular error remains ~3&deg;
+      at 30&deg; and grows moderately with larger rotations due to integration drift.
+    </p>
+    <img src="assets/images/diffangle.png" alt="Rotation Estimation across axes" class="method-figure" />
+    <p class="caption">
+      Figure 6: Representative video screenshots of the grasped object rotating about the three
+      principal axes r<sub>x</sub>, r<sub>y</sub>, and r<sub>z</sub>. The visualization interface
+      shows tracked 6D pose data together with tactile image data from the visuotactile sensors.
+    </p>
+    <br>
+    <!-- Quantitative table -->
+    <div style="overflow-x:auto;">
+      <table class="result-table">
+        <caption>Table 1: Rotation estimation accuracy for a grasped ball under controlled rotations.</caption>
+        <thead>
+          <tr><th>Axis</th><th>Angle (&deg;)</th><th>Mean Error (&deg;)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>r<sub>x</sub></td><td>30</td><td>3.0</td></tr>
+          <tr><td>r<sub>x</sub></td><td>60</td><td>7.1</td></tr>
+          <tr><td>r<sub>x</sub></td><td>90</td><td>11.9</td></tr>
+          <tr><td>r<sub>y</sub></td><td>30</td><td>3.2</td></tr>
+          <tr><td>r<sub>y</sub></td><td>60</td><td>7.5</td></tr>
+          <tr><td>r<sub>y</sub></td><td>90</td><td>12.2</td></tr>
+          <tr><td>r<sub>z</sub></td><td>30</td><td>2.9</td></tr>
+          <tr><td>r<sub>z</sub></td><td>60</td><td>6.8</td></tr>
+          <tr><td>r<sub>z</sub></td><td>90</td><td>11.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Cross-Object Generalization -->
+<section id="generalization">
+  <div class="container">
+    <h2>Cross-Object Generalization</h2>
+    <p style="margin-bottom:1.5rem; color:var(--muted);">
+      TacSE3 is evaluated on 8 objects varying in geometry and surface texture (mostly PLA 3D-printed,
+      smooth and textureless). Controlled 30&deg; rotations show mean errors of 2.6&deg;&ndash;4.0&deg;
+      across all objects.
+    </p>
+    <img src="assets/images/diffobj.png" alt="Objects used in multi-object evaluation" class="method-figure" style="max-width:560px; display:block; margin:0 auto 1rem;" />
+    <p class="caption">
+      Figure 7: Representative objects used in the multi-object evaluation. Most are PLA 3D-printed;
+      the screwdriver handle, wooden cube, and plastic cube provide additional non-PLA cases.
+    </p>
+    <br>
+    <img src="assets/images/diffrotation.png" alt="Rotation process for 8 objects" class="method-figure" />
+    <p class="caption">
+      Figure 8: Representative screenshots of the rotation process for all eight objects:
+      (a) Large Sphere, (b) Ellipsoidal Object, (c) Irregular-Shaped Object, (d) Cylindrical Object,
+      (e) Plastic Cube, (f) Wooden Cube, (g) Textured Cube, (h) Screwdriver Handle.
+    </p>
+    <br>
+    <div style="overflow-x:auto;">
+      <table class="result-table">
+        <caption>Table 2: Rotation estimation accuracy across objects with different geometries (30&deg; rotation).</caption>
+        <thead>
+          <tr><th>Object Type</th><th>Mean Angular Error (&deg;)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Large Sphere</td><td>2.9</td></tr>
+          <tr><td>Ellipsoidal Object</td><td>3.6</td></tr>
+          <tr><td>Irregular-Shaped Object</td><td>4.0</td></tr>
+          <tr><td>Cylindrical Object (Two-Axis)</td><td>2.8</td></tr>
+          <tr><td>Plastic Cube (Single-Axis)</td><td>3.8</td></tr>
+          <tr><td>Wooden Cube (Single-Axis)</td><td>3.2</td></tr>
+          <tr><td>Textured Cube (Single-Axis)</td><td>2.6</td></tr>
+          <tr><td>Screwdriver Handle (Two-Axis)</td><td>3.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Single vs Dual Sensor -->
+<section id="comparison">
+  <div class="container">
+    <h2>Single vs. Dual Sensor Comparison</h2>
+    <p style="margin-bottom:1.5rem; color:var(--muted);">
+      A single sensor cannot distinguish translation from rotation — both produce similar local force
+      distributions. The dual-sensor configuration places two sensors symmetrically on opposing gripper
+      fingers, providing complementary observations that resolve this ambiguity.
+    </p>
+    <img src="assets/images/Dualsensor.png" alt="Single vs Dual Sensor Comparison" class="method-figure" />
+    <p class="caption">
+      Figure 9: Comparison between single-sensor and dual-sensor configurations. Translational motion
+      produces consistent force directions across both sensors; rotational motion produces opposing
+      patterns, enabling reliable discrimination.
+    </p>
+    <br>
+    <div style="overflow-x:auto;">
+      <table class="result-table">
+        <caption>Table 3: Rotation drift under pure translational motion — single vs. dual sensor.</caption>
+        <thead>
+          <tr><th>Motion</th><th>Config</th><th>Rotation Drift (&deg;)</th><th>Translation Error (mm)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>T<sub>x</sub></td><td>Single</td><td>9.80</td><td>1.52</td></tr>
+          <tr><td>T<sub>x</sub></td><td>Dual</td><td>1.10</td><td>0.64</td></tr>
+          <tr><td>T<sub>y</sub></td><td>Single</td><td>10.60</td><td>1.72</td></tr>
+          <tr><td>T<sub>y</sub></td><td>Dual</td><td>1.50</td><td>0.68</td></tr>
+          <tr><td>R<sub>x</sub></td><td>Single</td><td>7.90</td><td>1.58</td></tr>
+          <tr><td>R<sub>x</sub></td><td>Dual</td><td>2.90</td><td>0.55</td></tr>
+          <tr><td>R<sub>y</sub></td><td>Single</td><td>8.40</td><td>1.67</td></tr>
+          <tr><td>R<sub>y</sub></td><td>Dual</td><td>3.20</td><td>0.57</td></tr>
+          <tr><td>R<sub>z</sub></td><td>Single</td><td>4.90</td><td>0.74</td></tr>
+          <tr><td>R<sub>z</sub></td><td>Dual</td><td>3.50</td><td>0.59</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Downstream Manipulation -->
+<section id="downstream">
+  <div class="container">
+    <h2>Downstream Manipulation Tasks</h2>
+    <p style="margin-bottom:1.5rem; color:var(--muted);">
+      The estimated rotation is used as a post-processing signal on top of an ACT base policy.
+      Three tasks are evaluated under human disturbance (20 trials each): Drawing, Gear Insertion,
+      and Peg-in-Hole.
+    </p>
+    <img src="assets/images/setup.png" alt="Experimental Setup" class="method-figure" style="max-width:560px; display:block; margin:0 auto 1rem;" />
+    <p class="caption">
+      Figure 10: Experimental setup. A UR5 robot arm with a gripper carrying two DM-Tac visuotactile
+      sensors. Tool ends are spherical to facilitate smooth local <em>SE</em>(3) motion during
+      in-gripper interaction.
+    </p>
+    <br>
+    <img src="assets/images/expprocess.png" alt="Experimental process for three tasks" class="method-figure" />
+    <p class="caption">
+      Figure 11: Experimental process for Drawing, Gear Insertion, and Peg-in-Hole. Each task
+      proceeds through four stages: policy start &rarr; human interference &rarr; robot
+      self-adjustment &rarr; policy finish.
+    </p>
+    <br>
+    <div style="overflow-x:auto;">
+      <table class="result-table">
+        <caption>Table 4: Task success rate (%, 20 trials per task) under no-interference and human-interference conditions.</caption>
+        <thead>
+          <tr><th>Setting</th><th>Gear Insertion</th><th>Drawing</th><th>Peg-in-Hole</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>No interference (Base Policy)</td><td>50%</td><td>65%</td><td>75%</td></tr>
+          <tr><td>Human interference (Base Policy)</td><td>20%</td><td>40%</td><td>25%</td></tr>
+          <tr><td>Human interference (Base + <strong>Ours</strong>)</td><td><strong>35%</strong></td><td><strong>50%</strong></td><td><strong>45%</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Motivation -->
+<section id="motivation">
+  <div class="container">
+    <h2>Motivation</h2>
+    <p style="margin-bottom:1.5rem; color:var(--muted);">
+      Even when an object is initially grasped securely, small translations, rolling motions, or
+      local rotations relative to the gripper can accumulate into alignment errors and task failure.
+      TacSE3 detects and compensates for in-gripper object drift in real time using only tactile sensing.
+    </p>
+    <p>
+      The challenge is especially severe for low-texture objects (polished spheres, smooth cylinders)
+      where vision-based tracking fails and traditional tactile methods relying on image correspondences
+      break down. TacSE3 addresses this by treating the tactile stream as a geometric measurement of
+      contact force rather than a textured image, enabling robust <em>SE</em>(3) estimation even under
+      textureless contact conditions.
+    </p>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<section id="bibtex">
+  <div class="container">
+    <h2>BibTeX</h2>
+    <div class="bibtex-block">
+      <button class="copy-btn">Copy</button>
+      <pre>@article{tacse3_2025,
+  title   = {TacSE3: Equivariant SE(3) Motion Estimation from Low-Texture
+             Visuotactile Images for In-Gripper Tracking and Compensation},
+  author  = {Liao, Zhongyuan and Wang, Junzhe and Liu, Qingyang and
+             Huang, Zhenmin and Ma, Jun and Cai, Yi and
+             Meng, Fei and Liang, Haobo and Wang, Michael Yu},
+  journal = {arXiv preprint},
+  year    = {2025}
+}</pre>
+    </div>
+    <p style="margin-top:1rem; font-size:0.85rem; color:var(--muted);">
+      Acknowledgement: This work was supported by the Hong Kong Center for Construction Robotics
+      (InnoHK center supported by the Hong Kong ITC, InnoHK-HKCRC).
+    </p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>
+    Website template inspired by
+    <a href="https://iakinola23.github.io/tacsl/" target="_blank">TacSL</a> and
+    <a href="https://nerfies.github.io" target="_blank">Nerfies</a>.
+  </p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
