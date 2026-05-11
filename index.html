@@ -13,7 +13,6 @@
   <ul>
     <li><a href="#abstract">Abstract</a></li>
     <li><a href="#method">Method</a></li>
-    <li><a href="#tactile">Force Field</a></li>
     <li><a href="#rotation">Rotation Est.</a></li>
     <li><a href="#generalization">Generalization</a></li>
     <li><a href="#comparison">Dual Sensor</a></li>
@@ -117,46 +116,9 @@
       textured image. The pipeline follows three principles: <strong>contact-first sensing</strong>,
       <strong>force-field decoupling</strong>, and <strong>rigid-body consistency</strong>. Planar
       translation is derived from the contact-mask centroid, while rotation is estimated from the
-      shear-related field — avoiding ill-conditioned coupling in a single joint fit.
-    </p>
-    <br>
-    <div class="grid-2" style="margin-top:1.5rem;">
-      <div>
-        <img src="assets/images/rigidmodel.png" alt="Rigid-Body Motion Model" class="method-figure" />
-        <p class="caption">Figure 2: Rigid-Body Motion Model. Over short sampling intervals, the
-        deformation of the compliant sensing surface is locally coupled to the relative velocity
-        of the object at the contact interface.</p>
-      </div>
-      <div>
-        <img src="assets/images/SE3motion.png" alt="SE3 Manifold Pose Tracking" class="method-figure" />
-        <p class="caption">Figure 3: Pose tracking on the <em>SE</em>(3) manifold. Small twists
-        are mapped via the exponential map and integrated to form a continuous pose trajectory
-        T<sub>0</sub> &rarr; T<sub>1</sub> &rarr; T<sub>2</sub> &rarr; T<sub>3</sub>.</p>
-      </div>
-    </div>
-    <br>
-    <img src="assets/images/execute.png" alt="Residual Control Framework" class="method-figure" />
-    <p class="caption">
-      Figure 4: Refined tactile-geometric adjustment in a residual control framework. The
-      tactile-derived <em>SE</em>(3) motion is converted into a 6-DoF update and fused with the
-      policy command: <strong>u<sub>final</sub> = u<sub>policy</sub> + &Delta;u<sub>tactile</sub></strong>.
-    </p>
-  </div>
-</section>
-
-<!-- Tactile Force Field -->
-<section id="tactile">
-  <div class="container">
-    <h2>Tactile Force Field Visualization</h2>
-    <p style="margin-bottom:1.5rem; color:var(--muted);">
-      The tactile response is decoupled into <strong>tangential (shear)</strong> and <strong>normal</strong> components via
+      shear-related field — avoiding ill-conditioned coupling in a single joint fit. The tactile
+      response is decoupled into <strong>tangential (shear)</strong> and <strong>normal</strong> components via
       <strong>Helmholtz&ndash;Hodge decomposition</strong>, forming a <strong>dense 3D force field</strong> used for rigid-body estimation.
-    </p>
-    <img src="assets/images/force.png" alt="Decoupled Force Field" class="method-figure" />
-    <p class="caption">
-      Figure 5: Decoupled tangential and normal responses derived from tactile deformation.
-      The displacement between undeformed and deformed states produces a dense response field
-      decomposed into tangential (f<sup>x</sup>, f<sup>y</sup>) and normal (f<sup>z</sup>) components.
     </p>
   </div>
 </section>
@@ -170,7 +132,7 @@
       <strong>r<sub>x</sub></strong>, <strong>r<sub>y</sub></strong>, <strong>r<sub>z</sub></strong>. The visualization interface shows
       tracked <strong>6D pose data</strong> together with tactile image data from the visuotactile sensors.
     </p>
-    <div class="grid-3">
+    <div class="grid-3" style="max-width:900px; margin:0 auto;">
       <div class="video-card">
         <video autoplay muted loop playsinline><source src="assets/videos/rotation_demo/rotationX.mp4" type="video/mp4" /></video>
         <p class="label">Rotation around r<sub>x</sub></p>
@@ -197,9 +159,9 @@
       (textured cube, screwdriver handle).
     </p>
     <img src="assets/images/diffobj.png" alt="Objects used in multi-object evaluation" class="method-figure" style="max-width:560px; display:block; margin:0 auto 1rem;" />
-    <p class="caption">Figure 7: Objects used in the multi-object evaluation.</p>
+    <p class="caption">Figure 2: Objects used in the multi-object evaluation.</p>
     <br>
-    <div class="grid-3" style="margin-top:1.5rem;">
+    <div class="grid-2" style="margin-top:1.5rem;">
       <div class="video-card">
         <video autoplay muted loop playsinline><source src="assets/videos/generalization_demo/旋转椭圆体.mp4" type="video/mp4" /></video>
         <p class="label">Ellipsoidal Object</p>
@@ -218,11 +180,19 @@
       </div>
       <div class="video-card">
         <video autoplay muted loop playsinline><source src="assets/videos/generalization_demo/旋转绿方块.mp4" type="video/mp4" /></video>
-        <p class="label">Cylindrical Object</p>
+        <p class="label">Green Cube</p>
       </div>
       <div class="video-card">
         <video autoplay muted loop playsinline><source src="assets/videos/generalization_demo/旋转螺丝刀.mp4" type="video/mp4" /></video>
         <p class="label">Screwdriver Handle</p>
+      </div>
+      <div class="video-card">
+        <video autoplay muted loop playsinline><source src="assets/videos/generalization_demo/旋转球体.mp4" type="video/mp4" /></video>
+        <p class="label">Large Sphere</p>
+      </div>
+      <div class="video-card">
+        <video autoplay muted loop playsinline><source src="assets/videos/generalization_demo/旋转圆柱.mp4" type="video/mp4" /></video>
+        <p class="label">Cylindrical Object</p>
       </div>
     </div>
   </div>
@@ -239,7 +209,7 @@
     </p>
     <img src="assets/images/Dualsensor.png" alt="Single vs Dual Sensor Comparison" class="method-figure" />
     <p class="caption">
-      Figure 9: Translational motion produces consistent force directions across both sensors;
+      Figure 3: Translational motion produces consistent force directions across both sensors;
       rotational motion produces opposing patterns, enabling reliable discrimination.
     </p>
   </div>
@@ -254,7 +224,7 @@
       Three tasks are evaluated under <strong>human disturbance</strong>: Drawing, Gear Insertion, and Peg-in-Hole.
     </p>
     <img src="assets/images/setup.png" alt="Experimental Setup" class="method-figure" style="max-width:560px; display:block; margin:0 auto 1rem;" />
-    <p class="caption">Figure 10: Experimental setup — UR5 robot arm with two DM-Tac visuotactile sensors.</p>
+    <p class="caption">Figure 4: Experimental setup — UR5 robot arm with two DM-Tac visuotactile sensors.</p>
     <br>
     <div class="task-grid">
       <div class="task-row">
